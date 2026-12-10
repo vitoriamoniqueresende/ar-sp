@@ -1,0 +1,8 @@
+---
+description: Regras do projeto ar-sp
+alwaysApply: true
+---
+- Arquitetura medalhão: bronze (Airbyte, append) → silver e gold (dbt) → ml (Python) → Superset lê só a gold.
+- O contrato da bronze está em contracts/bronze.md. Não mude nomes de tabelas ou colunas sem atualizar o contrato.
+- Cada PR altera só a própria pasta: ingestion/, dbt/ + ml/, orchestration/ + bi/.
+- Estou aprendendo: explique o porquê de cada mudança e prefira revisar meu código a reescrever tudo.

@@ -1,0 +1,14 @@
+# Ambientes Python: recriados com "uv sync", não vão para o Git
+.venv/
+__pycache__/
+
+# Segredos: só o .env.example (sem senhas reais) vai para o Git
+.env
+
+# Artefatos gerados pelo dbt a cada execução
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+
+# Modelos treinados ficam fora do Git (são gerados pelo train.py)
+ml/artifacts/
