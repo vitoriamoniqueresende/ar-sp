@@ -10,5 +10,3 @@ dbt/target/
 dbt/logs/
 dbt/dbt_packages/
 
-# Modelos treinados ficam fora do Git (são gerados pelo train.py)
-ml/artifacts/

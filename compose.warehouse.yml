@@ -1,0 +1,20 @@
+services:
+  warehouse:                      # nome do serviço; outros containers do compose o chamam por esse nome
+    image: postgres:16            # imagem oficial do Postgres, versão 16
+    environment:                  # variáveis que o container recebe; ${...} vem do seu .env
+      POSTGRES_DB: ar_sp          # banco criado na primeira subida
+      POSTGRES_USER: ${WH_ADMIN_USER}
+      POSTGRES_PASSWORD: ${WH_ADMIN_PASSWORD}
+      # senhas dos papéis por camada, lidas pelo init.sql (etapa 2)
+      AIRBYTE_WRITER_PASSWORD: ${AIRBYTE_WRITER_PASSWORD}
+      DBT_RUNNER_PASSWORD: ${DBT_RUNNER_PASSWORD}
+      SUPERSET_READER_PASSWORD: ${SUPERSET_READER_PASSWORD}
+    ports: ["5433:5432"]          # porta 5433 do seu PC → porta 5432 do container
+                                  # (5433 para não brigar com o Postgres interno do Airflow)
+    volumes:
+      # scripts em /docker-entrypoint-initdb.d rodam UMA vez, só quando o banco nasce vazio
+      - ./warehouse/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - wh_data:/var/lib/postgresql/data   # os dados sobrevivem quando o container é apagado
+volumes:
+
+  wh_data:                        # volume nomeado, gerenciado pelo Docker

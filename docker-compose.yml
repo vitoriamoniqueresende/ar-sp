@@ -1,0 +1,2 @@
+include:
+  - compose.warehouse.yml   # a PR 3 vai acrescentar o Airflow e o Superset aqui
