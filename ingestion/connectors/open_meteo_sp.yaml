@@ -1,0 +1,152 @@
+version: 7.28.2
+
+type: DeclarativeSource
+
+check:
+  type: CheckStream
+  stream_names:
+    - air_quality_hourly
+
+streams:
+  - type: DeclarativeStream
+    name: air_quality_hourly
+    retriever:
+      type: SimpleRetriever
+      requester:
+        type: HttpRequester
+        url: https://air-quality-api.open-meteo.com/v1/air-quality
+        http_method: GET
+        request_parameters:
+          hourly: pm2_5,pm10,ozone,nitrogen_dioxide,carbon_monoxide,us_aqi
+          latitude: >-
+            {{ {'sao_paulo': -23.55, 'campinas': -22.91, 'santos': -23.96,
+            'sao_jose_dos_campos': -23.19, 'sorocaba': -23.50, 'ribeirao_preto':
+            -21.18, 'bauru': -22.31, 'presidente_prudente':
+            -22.12}[stream_partition.city] }}
+          timezone: America/Sao_Paulo
+          longitude: >-
+            {{ {'sao_paulo': -46.63, 'campinas': -47.06, 'santos': -46.33,
+            'sao_jose_dos_campos': -45.88, 'sorocaba': -47.46, 'ribeirao_preto':
+            -47.81, 'bauru': -49.06, 'presidente_prudente':
+            -51.39}[stream_partition.city] }}
+          past_days: "1"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path: []
+      partition_router:
+        type: ListPartitionRouter
+        values:
+          - sao_paulo
+          - campinas
+          - santos
+          - sao_jose_dos_campos
+          - sorocaba
+          - ribeirao_preto
+          - bauru
+          - presidente_prudente
+        cursor_field: city
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        properties:
+          city:
+            type: string
+          hourly:
+            type: object
+            additionalProperties: true
+          latitude:
+            type: number
+          longitude:
+            type: number
+        additionalProperties: true
+    transformations:
+      - type: AddFields
+        fields:
+          - type: AddedFieldDefinition
+            path:
+              - city
+            value: "{{ stream_partition.city }}"
+  - type: DeclarativeStream
+    name: weather_hourly
+    retriever:
+      type: SimpleRetriever
+      requester:
+        type: HttpRequester
+        url: https://api.open-meteo.com/v1/forecast
+        http_method: GET
+        request_parameters:
+          hourly: temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m
+          latitude: >-
+            {{ {'sao_paulo': -23.55, 'campinas': -22.91, 'santos': -23.96,
+            'sao_jose_dos_campos': -23.19, 'sorocaba': -23.50, 'ribeirao_preto':
+            -21.18, 'bauru': -22.31, 'presidente_prudente':
+            -22.12}[stream_partition.city] }}
+          timezone: America/Sao_Paulo
+          longitude: >-
+            {{ {'sao_paulo': -46.63, 'campinas': -47.06, 'santos': -46.33,
+            'sao_jose_dos_campos': -45.88, 'sorocaba': -47.46, 'ribeirao_preto':
+            -47.81, 'bauru': -49.06, 'presidente_prudente':
+            -51.39}[stream_partition.city] }}
+          past_days: "1"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path: []
+      partition_router:
+        type: ListPartitionRouter
+        values:
+          - sao_paulo
+          - campinas
+          - santos
+          - sao_jose_dos_campos
+          - sorocaba
+          - ribeirao_preto
+          - bauru
+          - presidente_prudente
+        cursor_field: city
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        properties:
+          city:
+            type: string
+          hourly:
+            type: object
+            additionalProperties: true
+          latitude:
+            type: number
+          longitude:
+            type: number
+        additionalProperties: true
+    transformations:
+      - type: AddFields
+        fields:
+          - type: AddedFieldDefinition
+            path:
+              - city
+            value: "{{ stream_partition.city }}"
+
+spec:
+  type: Spec
+  connection_specification:
+    type: object
+    properties: {}
+
+metadata:
+  testedStreams:
+    weather_hourly:
+      isStale: false
+      hasRecords: true
+      streamHash: 479c80e2b7e2d14c0aee727216aab661fb216f3d
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+    air_quality_hourly:
+      streamHash: f2eeb121583e8ae907a4c1c47de98a930bd88666
+  autoImportSchema: {}
