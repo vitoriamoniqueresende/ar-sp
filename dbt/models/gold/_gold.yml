@@ -1,0 +1,10 @@
+models:
+  - name: fct_qualidade_ar_horaria
+    description: Qualidade do ar e clima por cidade e hora. Fonte dos gráficos do Superset.
+    columns:
+      - name: categoria_ar
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [Boa, Moderada, Ruim para grupos sensíveis, Ruim, Muito ruim, Perigosa]
