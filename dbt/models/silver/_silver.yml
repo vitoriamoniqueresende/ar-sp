@@ -1,0 +1,10 @@
+models:
+  - name: int_air_weather__hourly
+    description: Uma linha por cidade e hora, só com a versão mais nova de horas que já passaram.
+    columns:
+      - name: city
+        data_tests: [not_null]       # cidade nunca vazia
+      - name: measured_at
+        data_tests: [not_null]       # hora nunca vazia
+      - name: pm2_5
+        data_tests: [not_null]       # sem medida, a linha não serve para o gráfico

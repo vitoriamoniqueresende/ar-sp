@@ -1,0 +1,8 @@
+[project]
+name = "ar-sp-dbt"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "dbt-core==1.11.*",
+    "dbt-postgres==1.11.*",
+]
