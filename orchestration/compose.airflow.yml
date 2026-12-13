@@ -1,0 +1,30 @@
+# Airflow em um container só (modo standalone): suficiente para desenvolver no PC.
+# Em produção, cada parte (scheduler, api-server, dag-processor) roda separada.
+services:
+  airflow:
+    build: .                        # usa o Dockerfile desta pasta
+    command: standalone
+    ports: ["127.0.0.1:8080:8080"]  # só este computador acessa http://localhost:8080
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      # sem tela de login: aceitável só porque a porta acima é local
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/data/airflow.db
+      # conexão "airbyte_default", lida pelo operador do Airbyte na DAG
+      AIRFLOW_CONN_AIRBYTE_DEFAULT: >-
+        {"conn_type": "airbyte",
+         "host": "http://host.docker.internal:8000/api/public/v1/",
+         "login": "${AIRBYTE_CLIENT_ID:-}",
+         "password": "${AIRBYTE_CLIENT_SECRET:-}",
+         "schema": "v1/applications/token"}
+      AIRBYTE_CONN_OPEN_METEO: ${AIRBYTE_CONN_OPEN_METEO:-}   # ID da conexão a sincronizar
+      DBT_RUNNER_PASSWORD: ${DBT_RUNNER_PASSWORD}
+      # o projeto dbt é montado só para leitura, então o dbt escreve os artefatos em /tmp
+      DBT_TARGET_PATH: /tmp/dbt/target
+      DBT_LOG_PATH: /tmp/dbt/logs
+    volumes:
+      - ./dags:/opt/airflow/dags                    # salvou a DAG aqui, o Airflow enxerga
+      - ${DBT_DIR:-../dbt}:/opt/airflow/dbt:ro      # projeto dbt
+      - airflow_data:/opt/airflow/data              # histórico das execuções
+volumes:
+  airflow_data:

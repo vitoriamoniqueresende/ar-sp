@@ -1,0 +1,22 @@
+# Superset para desenvolvimento local: http://localhost:8088 (usuário admin)
+services:
+  superset:
+    build: .
+    ports: ["127.0.0.1:8088:8088"]
+    environment:
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY}           # protege sessões e senhas salvas
+      SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD}
+    # prepara o banco interno, cria o admin na primeira vez e sobe o servidor
+    command:
+      - bash
+      - -c
+      - |
+        superset db upgrade
+        superset fab create-admin --username admin --firstname Admin --lastname Local \
+          --email admin@example.com --password "$$SUPERSET_ADMIN_PASSWORD" || true
+        superset init
+        exec /usr/bin/run-server.sh
+    volumes:
+      - superset_data:/app/superset_home   # gráficos e dashboards sobrevivem aqui
+volumes:
+  superset_data:
