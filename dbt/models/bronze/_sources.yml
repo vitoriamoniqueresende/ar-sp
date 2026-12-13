@@ -1,0 +1,12 @@
+# As tabelas que o dbt lê, mas não cria: quem grava é o Airbyte
+sources:
+  - name: bronze
+    schema: bronze
+    config:
+      loaded_at_field: _airbyte_extracted_at
+      freshness:              # o dado está fresco?
+        warn_after: {count: 2, period: hour}
+        error_after: {count: 6, period: hour}
+    tables:
+      - name: air_quality_hourly
+      - name: weather_hourly

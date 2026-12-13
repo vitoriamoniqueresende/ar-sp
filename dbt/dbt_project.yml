@@ -1,0 +1,16 @@
+# Configuração geral do projeto dbt
+name: ar_sp
+version: "1.0.0"
+profile: ar_sp                # qual bloco do profiles.yml usar
+model-paths: [models]
+macro-paths: [macros]
+test-paths: [tests]
+
+models:
+  ar_sp:
+    silver:
+      +schema: silver         # modelos da pasta silver/ nascem no schema silver
+      +materialized: view     # view: só guarda o SQL, sempre lê a bronze atual
+    gold:
+      +schema: gold
+      +materialized: table    # table: grava o resultado, rápido para o Superset

@@ -10,3 +10,9 @@ dbt/target/
 dbt/logs/
 dbt/dbt_packages/
 
+
+# identificador local que o dbt gera em cada computador
+dbt/.user.yml
+
+# configuração local do editor
+.vscode/

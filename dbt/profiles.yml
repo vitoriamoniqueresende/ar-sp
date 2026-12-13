@@ -1,0 +1,22 @@
+# Como o dbt entra no banco. A senha vem do ambiente, nunca escrita aqui.
+ar_sp:
+  target: dev                 # padrão quando você roda no seu terminal
+  outputs:
+    dev:                      # você, de fora do Docker
+      type: postgres
+      host: localhost
+      port: 5433
+      user: dbt_runner
+      password: "{{ env_var('DBT_RUNNER_PASSWORD') }}"
+      dbname: ar_sp
+      schema: silver
+      threads: 4
+    prod:                     # o Airflow, de dentro do Docker
+      type: postgres
+      host: warehouse
+      port: 5432
+      user: dbt_runner
+      password: "{{ env_var('DBT_RUNNER_PASSWORD') }}"
+      dbname: ar_sp
+      schema: silver
+      threads: 4

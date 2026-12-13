@@ -10,3 +10,9 @@ down:           ## desliga tudo e libera memória (os dados ficam no volume)
 
 logs:           ## acompanha os logs de todos os serviços
 	docker compose logs -f --tail=100
+
+dbt-build:      ## cria e testa todos os modelos do dbt
+	cd dbt && uv run --env-file ../.env dbt build
+
+dbt-docs:       ## abre o site com a linhagem em http://localhost:8081
+	cd dbt && uv run --env-file ../.env dbt docs generate && uv run --env-file ../.env dbt docs serve --port 8081 --no-browser
