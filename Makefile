@@ -10,3 +10,10 @@ down:           ## desliga tudo e libera memória (os dados ficam no volume)
 
 logs:           ## acompanha os logs de todos os serviços
 	docker compose logs -f --tail=100
+
+# "-p ar-sp" põe tudo no mesmo projeto do warehouse, então os containers se enxergam pelo nome
+up-airflow:     ## só o Airflow, em http://localhost:8080
+	docker compose -p ar-sp --env-file .env -f orchestration/compose.airflow.yml up -d --build
+
+up-bi:          ## só o Superset, em http://localhost:8088
+	docker compose -p ar-sp --env-file .env -f bi/compose.superset.yml up -d --build
